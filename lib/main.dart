@@ -5,7 +5,7 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:dart_ping/dart_ping.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart' hide ConnectionState;
+import 'package:material_ui/material_ui.dart' hide ConnectionState;
 import 'package:pingadinga/about_app_dialog.dart';
 import 'package:pingadinga/add_device_button.dart';
 import 'package:pingadinga/add_divider_button.dart';

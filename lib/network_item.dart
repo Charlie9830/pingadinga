@@ -1,5 +1,5 @@
 import 'package:dart_ping/dart_ping.dart';
-import 'package:flutter/material.dart' hide ConnectionState;
+import 'package:material_ui/material_ui.dart' hide ConnectionState;
 import 'package:pingadinga/editable_text_field.dart';
 import 'package:pingadinga/generic_error_snackbar.dart';
 import 'package:pingadinga/hiccup.dart';
