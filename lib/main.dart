@@ -17,6 +17,8 @@ import 'package:pingadinga/generic_info_snackbar.dart';
 import 'package:pingadinga/get_uid.dart';
 import 'package:pingadinga/hiccup.dart';
 import 'package:pingadinga/live_device_stats.dart';
+import 'package:pingadinga/mini_network_item.dart';
+import 'package:pingadinga/mini_pinga_divider.dart';
 import 'package:pingadinga/models/list_item_model.dart';
 import 'package:pingadinga/models/project_file_model.dart';
 import 'package:pingadinga/network_item.dart';
@@ -78,6 +80,7 @@ class _MyHomePageState extends State<MyHomePage> with WindowListener {
   final AudioPlayer _dinger = AudioPlayer();
   String _filePath = '';
   PackageInfo? _packageInfo;
+  bool _isInDashboardMode = false;
 
   @override
   void initState() {
@@ -175,6 +178,15 @@ class _MyHomePageState extends State<MyHomePage> with WindowListener {
                       ),
 
                     Tooltip(
+                      message: 'Toggle Dashboard mode',
+                      child: IconButton(
+                        icon: Icon(Icons.dashboard),
+                        color: _isInDashboardMode ? Colors.green : null,
+                        onPressed: _handleDashboardButtonPressed,
+                      ),
+                    ),
+
+                    Tooltip(
                       message: 'Show application information',
                       child: IconButton(
                         onPressed: _handleAboutButtonPressed,
@@ -189,7 +201,28 @@ class _MyHomePageState extends State<MyHomePage> with WindowListener {
         ),
       ),
       body:
-          itemList.isEmpty
+          _isInDashboardMode
+              ? Wrap(
+                direction: Axis.horizontal,
+                children:
+                    itemList.map((item) {
+                      final stats = _stats[item.uid];
+                      return switch (item) {
+                        DeviceModel() => MiniNetworkItem(
+                          device: item,
+                          isPaused:
+                              _streamSubcriptions.keys.contains(item.uid) ==
+                              false,
+                          latestPing: stats?.lastPing,
+                          latestHiccup: stats?.latestHiccup,
+                          connectionState:
+                              stats?.connectionState ?? ConnectionState.unseen,
+                        ),
+                        DividerModel() => MiniPingaDivider(name: item.name),
+                      };
+                    }).toList(),
+              )
+              : itemList.isEmpty
               ? NoDevicesFallback(
                 onAddDevicesButtonPressed: _handleAddDeviceButtonPressed,
                 onOpenFileButtonPressed: _handleOpenButtonPressed,
@@ -243,6 +276,12 @@ class _MyHomePageState extends State<MyHomePage> with WindowListener {
                 },
               ),
     );
+  }
+
+  void _handleDashboardButtonPressed() {
+    setState(() {
+      _isInDashboardMode = !_isInDashboardMode;
+    });
   }
 
   void _handleAboutButtonPressed() {
