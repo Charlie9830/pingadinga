@@ -81,6 +81,7 @@ class _MyHomePageState extends State<MyHomePage> with WindowListener {
   String _filePath = '';
   PackageInfo? _packageInfo;
   bool _isInDashboardMode = false;
+  bool _isInitializingPings = false;
 
   @override
   void initState() {
@@ -152,8 +153,12 @@ class _MyHomePageState extends State<MyHomePage> with WindowListener {
                 Tooltip(
                   message: 'Start all Monitors',
                   child: IconButton(
-                    icon: Icon(Icons.play_circle),
-                    onPressed: _handlePlayAllStreams,
+                    icon:
+                        _isInitializingPings
+                            ? Icon(Icons.refresh)
+                            : Icon(Icons.play_circle),
+                    onPressed:
+                        _isInitializingPings ? null : _handlePlayAllStreams,
                   ),
                 ),
 
@@ -534,11 +539,51 @@ class _MyHomePageState extends State<MyHomePage> with WindowListener {
   }
 
   void _handlePlayAllStreams() async {
-    for (final device in _items.values.whereType<DeviceModel>()) {
+    final allDeviceIds =
+        _items.values
+            .whereType<DeviceModel>()
+            .map((device) => device.uid)
+            .toSet();
+
+    final pausedDeviceIds = allDeviceIds.difference(
+      _streamSubcriptions.keys.toSet(),
+    );
+
+    if (pausedDeviceIds.isEmpty) {
+      // Everything is already playing.
+      return;
+    }
+
+    final startDelay =
+        pausedDeviceIds.length <= 10
+            ? Duration.zero
+            : Duration(milliseconds: 10);
+
+    if (startDelay != Duration.zero) {
+      setState(() {
+        _isInitializingPings = true;
+      });
+    }
+
+    for (final deviceId in pausedDeviceIds) {
+      final device = _items[deviceId];
+
+      if (device == null || device is! DeviceModel) {
+        continue;
+      }
+
+      if (startDelay != Duration.zero) {
+        await Future.delayed(startDelay, () {});
+      }
+
       if (_streamSubcriptions.containsKey(device.uid) == false) {
         _streamSubcriptions[device.uid] = _startAndSubscribeToPing(device);
       }
     }
+
+    setState(() {
+      _isInitializingPings = false;
+    });
   }
 
   void _handlePauseAllStreams() async {
